@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Aerolineas</RootNamespace>
+    <AssemblyName>Aerolineas</AssemblyName>
+    <Product>Aerolíneas</Product>
+    <Copyright>Copyright © 2025</Copyright>
+    <NeutralLanguage>es-ES</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Automatización de Excel mediante COM (requiere Microsoft Excel instalado) -->
+    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1001" />
+  </ItemGroup>
+
+  <!-- Incrusta los tipos de interop de Excel (como en el proyecto original):
+       así no hace falta distribuir la DLL y las celdas se manejan como 'dynamic'. -->
+  <Target Name="IncrustarTiposInteropExcel" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferencePath Condition="'%(FileName)' == 'Microsoft.Office.Interop.Excel'">
+        <EmbedInteropTypes>true</EmbedInteropTypes>
+      </ReferencePath>
+    </ItemGroup>
+  </Target>
+
+</Project>

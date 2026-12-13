@@ -1,0 +1,154 @@
+<Application x:Class="Aerolineas.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Aerolineas"
+             StartupUri="VentanaPrincipal.xaml">
+    <Application.Resources>
+
+        <!-- ===== Paleta "Aerolínea corporativa" ===== -->
+        <SolidColorBrush x:Key="AzulMarino" Color="#0B2545"/>
+        <SolidColorBrush x:Key="AzulMarinoClaro" Color="#13315C"/>
+        <SolidColorBrush x:Key="Dorado" Color="#F2A900"/>
+        <SolidColorBrush x:Key="DoradoClaro" Color="#FFC233"/>
+        <SolidColorBrush x:Key="Fondo" Color="#F4F6FA"/>
+        <SolidColorBrush x:Key="BordeCampo" Color="#B8C4D6"/>
+        <SolidColorBrush x:Key="FilaAlterna" Color="#EEF2F8"/>
+        <SolidColorBrush x:Key="LineaTabla" Color="#D9E0EA"/>
+        <SolidColorBrush x:Key="Rojo" Color="#B3261E"/>
+        <SolidColorBrush x:Key="RojoClaro" Color="#D13A31"/>
+
+        <!-- ===== Cabecera de las ventanas ===== -->
+        <Style x:Key="Cabecera" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Dorado}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,4"/>
+            <Setter Property="Padding" Value="20,10"/>
+        </Style>
+        <Style x:Key="TituloCabecera" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="SubtituloCabecera" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Dorado}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- ===== Etiquetas de los campos ===== -->
+        <Style x:Key="Etiqueta" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- ===== Campos ===== -->
+        <Style TargetType="TextBox">
+            <Setter Property="BorderBrush" Value="{StaticResource BordeCampo}"/>
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource Dorado}"/>
+                </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="{StaticResource FilaAlterna}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="BorderBrush" Value="{StaticResource BordeCampo}"/>
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="BorderBrush" Value="{StaticResource BordeCampo}"/>
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="BorderBrush" Value="{StaticResource AzulMarino}"/>
+        </Style>
+
+        <!-- ===== Botones ===== -->
+        <Style x:Key="BotonBase" TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="3"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BotonPrincipal" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="{StaticResource Dorado}"/>
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource DoradoClaro}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BotonSecundario" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AzulMarinoClaro}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BotonPeligro" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="{StaticResource Rojo}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource RojoClaro}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ===== Tabla de pasajeros ===== -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AzulMarinoClaro}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BordeCampo}"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="{StaticResource FilaAlterna}"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource LineaTabla}"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+            <Setter Property="RowHeight" Value="26"/>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Dorado}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AzulMarino}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+    </Application.Resources>
+</Application>

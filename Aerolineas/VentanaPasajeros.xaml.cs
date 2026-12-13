@@ -1,0 +1,309 @@
+using Microsoft.Office.Interop.Excel;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Windows;
+using System.Windows.Controls;
+using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
+using Range = Microsoft.Office.Interop.Excel.Range;
+using TablaDatos = System.Data.DataTable;
+
+namespace Aerolineas
+{
+    /// <summary>
+    /// Ventana con el listado de pasajeros: permite filtrar, editar y eliminar.
+    /// </summary>
+    public partial class VentanaPasajeros : System.Windows.Window
+    {
+        private const int HojaClientes = 1;
+        private const int SinSeleccion = -1;
+        private const string FormatoFechaHora = "dd/MM/yyyy HH:mm";
+
+        // Nombres de las columnas (cabeceras de la hoja "clientes" del Excel)
+        private const string ColId = "id";
+        private const string ColCompania = "compania";
+        private const string ColPaisOrigen = "paisOrigen";
+        private const string ColPaisDestino = "paisDestino";
+        private const string ColFechaHoraLlegada = "fechaHoraLlegada";
+        private const string ColFechaHoraSalida = "fechaHoraSalida";
+        private const string ColClaseBusiness = "claseBusiness";
+
+        private TablaDatos tabla = new TablaDatos();
+
+        public VentanaPasajeros()
+        {
+            InitializeComponent();
+            EstiloVentana.AplicarBarraDeTitulo(this);
+        }
+
+        private void CargarTabla()
+        {
+            try
+            {
+                tabla = LeerArchivoExcel();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"No se pudo leer la base de datos:\n{VariablesGlobales.RutaArchivo}\n\n{ex.Message}",
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            PasajerosDataGrid.ItemsSource = tabla.DefaultView;
+            FiltrarDatos();
+        }
+
+        private static Type TipoDeColumna(string nombreColumna)
+        {
+            switch (nombreColumna)
+            {
+                case ColId:
+                case ColCompania:
+                case ColPaisOrigen:
+                case ColPaisDestino:
+                    return typeof(int);
+                case ColClaseBusiness:
+                    return typeof(bool);
+                default:
+                    return typeof(string);
+            }
+        }
+
+        private static TablaDatos LeerArchivoExcel()
+        {
+            return BaseDeDatosExcel.Usar(libro =>
+            {
+                HojaExcel hoja = libro.Sheets[HojaClientes];
+                Range rango = hoja.UsedRange;
+
+                TablaDatos tablaDatos = new TablaDatos();
+
+                // Cabeceras
+                for (int col = 1; col <= rango.Columns.Count; col++)
+                {
+                    string nombreColumna = (rango.Cells[1, col] as Range).Value2?.ToString();
+                    if (string.IsNullOrEmpty(nombreColumna))
+                    {
+                        nombreColumna = $"Columna{col}";
+                    }
+
+                    tablaDatos.Columns.Add(new DataColumn(nombreColumna, TipoDeColumna(nombreColumna)));
+                }
+
+                // Filas
+                int fila = 2;
+                while ((rango.Cells[fila, 1] as Range).Value2 != null)
+                {
+                    DataRow filaDatos = tablaDatos.NewRow();
+
+                    for (int col = 1; col <= tablaDatos.Columns.Count; col++)
+                    {
+                        object valorCelda = (rango.Cells[fila, col] as Range).Value2;
+                        DataColumn columna = tablaDatos.Columns[col - 1];
+                        filaDatos[col - 1] = ConvertirValor(valorCelda, columna);
+                    }
+
+                    tablaDatos.Rows.Add(filaDatos);
+                    fila++;
+                }
+
+                return tablaDatos;
+            }, guardar: false);
+        }
+
+        private static object ConvertirValor(object valorCelda, DataColumn columna)
+        {
+            if (valorCelda == null)
+            {
+                return DBNull.Value;
+            }
+
+            if (columna.ColumnName == ColFechaHoraLlegada || columna.ColumnName == ColFechaHoraSalida)
+            {
+                if (valorCelda is double fechaOA)
+                {
+                    return DateTime.FromOADate(fechaOA).ToString(FormatoFechaHora);
+                }
+                if (valorCelda is DateTime fecha)
+                {
+                    return fecha.ToString(FormatoFechaHora);
+                }
+                return valorCelda.ToString();
+            }
+
+            if (columna.DataType == typeof(int))
+            {
+                return int.TryParse(Convert.ToString(valorCelda), out int numero) ? numero : DBNull.Value;
+            }
+
+            if (columna.DataType == typeof(bool))
+            {
+                if (valorCelda is bool valorBool)
+                {
+                    return valorBool;
+                }
+                return bool.TryParse(valorCelda.ToString(), out bool resultado) && resultado;
+            }
+
+            return valorCelda.ToString();
+        }
+
+        private void GuardarCambiosEnExcel()
+        {
+            BaseDeDatosExcel.Usar(libro =>
+            {
+                HojaExcel hoja = libro.Sheets[HojaClientes];
+                Range rango = hoja.UsedRange;
+
+                for (int fila = 2; fila <= tabla.Rows.Count + 1; fila++)
+                {
+                    DataRow filaDatos = tabla.Rows[fila - 2];
+                    for (int col = 1; col <= tabla.Columns.Count; col++)
+                    {
+                        rango.Cells[fila, col].Value2 = filaDatos[col - 1];
+                    }
+                }
+            }, guardar: true);
+
+            MessageBox.Show("¡Cambios guardados correctamente!", "Correcto", MessageBoxButton.OK);
+        }
+
+        private void GuardarCambios_Click(object sender, RoutedEventArgs e)
+        {
+            GuardarCambiosEnExcel();
+        }
+
+        private void FiltrarDatos()
+        {
+            if (PasajerosDataGrid.ItemsSource is not DataView vista)
+            {
+                return;
+            }
+
+            string expresionFiltro = " 1=1 ";
+
+            if (FiltroCompaniaComboBox.SelectedValue is int compania && compania != SinSeleccion)
+            {
+                expresionFiltro += $" AND {ColCompania} = {compania}";
+            }
+
+            if (FiltroPaisOrigenComboBox.SelectedValue is int paisOrigen && paisOrigen != SinSeleccion)
+            {
+                expresionFiltro += $" AND {ColPaisOrigen} = {paisOrigen}";
+            }
+
+            if (FiltroPaisDestinoComboBox.SelectedValue is int paisDestino && paisDestino != SinSeleccion)
+            {
+                expresionFiltro += $" AND {ColPaisDestino} = {paisDestino}";
+            }
+
+            vista.RowFilter = expresionFiltro;
+        }
+
+        private void Filtro_SeleccionCambiada(object sender, SelectionChangedEventArgs e)
+        {
+            FiltrarDatos();
+        }
+
+        private void EliminarPasajero_Click(object sender, RoutedEventArgs e)
+        {
+            if (PasajerosDataGrid.SelectedItem is DataRowView elementoSeleccionado)
+            {
+                int idAEliminar = Convert.ToInt32(elementoSeleccionado.Row[ColId]);
+                EliminarPasajero(idAEliminar);
+                CargarTabla();
+            }
+            else
+            {
+                MessageBox.Show("Selecciona un pasajero de la lista.");
+            }
+        }
+
+        private void ActualizarTabla_Click(object sender, RoutedEventArgs e)
+        {
+            CargarTabla();
+            MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
+        }
+
+        private static void EliminarPasajero(int idPasajero)
+        {
+            bool pasajeroEncontrado = BaseDeDatosExcel.Usar(libro =>
+            {
+                HojaExcel hoja = libro.Sheets[HojaClientes];
+                Range rango = hoja.UsedRange;
+
+                int fila = 2;
+                while ((rango.Cells[fila, 1] as Range).Value2 != null)
+                {
+                    string valorCelda = Convert.ToString((rango.Cells[fila, 1] as Range).Value2);
+                    if (int.TryParse(valorCelda, out int idActual) && idActual == idPasajero)
+                    {
+                        hoja.Rows[fila].Delete();
+
+                        // Renumerar los Id para que queden consecutivos
+                        int filaActual = 2;
+                        while ((rango.Cells[filaActual, 1] as Range).Value2 != null)
+                        {
+                            hoja.Cells[filaActual, 1].Value2 = filaActual - 1;
+                            filaActual++;
+                        }
+
+                        return true;
+                    }
+                    fila++;
+                }
+
+                return false;
+            }, guardar: true);
+
+            if (pasajeroEncontrado)
+            {
+                MessageBox.Show("Pasajero eliminado y Id reorganizados correctamente.", "Correcto", MessageBoxButton.OK);
+            }
+            else
+            {
+                MessageBox.Show("No se ha encontrado ningún pasajero con ese Id.", "Pasajero no encontrado", MessageBoxButton.OK);
+            }
+        }
+
+        /// <summary>
+        /// Copia una lista y le añade la opción "sin selección" para los filtros.
+        /// </summary>
+        private static List<KeyValuePair<int, string>> ListaConSinSeleccion(List<KeyValuePair<int, string>> origen)
+        {
+            List<KeyValuePair<int, string>> lista = new List<KeyValuePair<int, string>>
+            {
+                new KeyValuePair<int, string>(SinSeleccion, "(sin selección)")
+            };
+
+            if (origen != null)
+            {
+                lista.AddRange(origen);
+            }
+
+            return lista;
+        }
+
+        private void Ventana_Cargada(object sender, RoutedEventArgs e)
+        {
+            FiltroCompaniaComboBox.ItemsSource = ListaConSinSeleccion(VariablesGlobales.DatosCompanias);
+            FiltroPaisOrigenComboBox.ItemsSource = ListaConSinSeleccion(VariablesGlobales.DatosPaises);
+            FiltroPaisDestinoComboBox.ItemsSource = ListaConSinSeleccion(VariablesGlobales.DatosPaises);
+
+            ColumnaCompania.ItemsSource = VariablesGlobales.DatosCompanias;
+            ColumnaCompania.SelectedValuePath = "Key";
+            ColumnaCompania.DisplayMemberPath = "Value";
+
+            ColumnaPaisOrigen.ItemsSource = VariablesGlobales.DatosPaises;
+            ColumnaPaisOrigen.SelectedValuePath = "Key";
+            ColumnaPaisOrigen.DisplayMemberPath = "Value";
+
+            ColumnaPaisDestino.ItemsSource = VariablesGlobales.DatosPaises;
+            ColumnaPaisDestino.SelectedValuePath = "Key";
+            ColumnaPaisDestino.DisplayMemberPath = "Value";
+
+            CargarTabla();
+        }
+    }
+}

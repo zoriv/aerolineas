@@ -1,0 +1,9 @@
+# Carpetas de compilación de Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+packages/
+
+# Archivos temporales de Excel
+~$*.xlsx

@@ -1,22 +1,36 @@
-# Airlines
+# Aerolíneas
 
-This repository contains a program designed to manage airline companies around the world efficiently. The goal is to streamline operations, enhance productivity, and provide robust solutions for global aviation management needs.
+Aplicación de escritorio (WPF) para gestionar las reservas de pasajeros de compañías aéreas de todo el mundo.
+Los datos se guardan en un Excel (`basededatos.xlsx`) que hace de base de datos.
 
-## Features
+## Funciones
 
-- Comprehensive airline company management
-- User-friendly interface for streamlined operations
-- Global integration for international companies
-- Flexible and scalable structure for future needs
+- Alta de pasajeros: compañía aérea, país de origen y destino, fechas de llegada y salida, datos de contacto y clase business.
+- Validación de los datos (email, teléfono, fechas en el futuro…).
+- Listado de pasajeros con filtros por compañía, país de origen y país de destino.
+- Eliminación de pasajeros (los Id se renumeran automáticamente).
 
-## Technologies Used
+## Tecnologías
 
-- Programming Language: C#
-- Frameworks and Libraries: (Please specify any frameworks or libraries used).
+- C# con **.NET 11** y **WPF**
+- Microsoft Office Interop Excel (requiere **Microsoft Excel** instalado)
+- Visual Studio 2026
 
-## Getting Started
+## Estructura del Excel
 
-1. Clone the repository:
+| Hoja        | Contenido                                                                 |
+|-------------|---------------------------------------------------------------------------|
+| `clientes`  | `id`, `compania`, `paisOrigen`, `paisDestino`, `fechaHoraLlegada`, `fechaHoraSalida`, `nombre`, `emailContacto`, `telefonoContacto`, `claseBusiness` |
+| `companias` | `Id`, `Descripcion`                                                       |
+| `paises`    | `Id`, `Descripcion`                                                       |
+
+## Cómo empezar
+
+1. Clona el repositorio:
    ```bash
-   git clone https://github.com/wh4tisnet/Airlines.git
+   git clone https://github.com/zoriv/Airlines.git
    ```
+2. Abre `Aerolineas.slnx` con Visual Studio 2026.
+3. Pulsa **F5** para compilar y ejecutar.
+
+La aplicación busca `basededatos.xlsx` automáticamente subiendo carpetas desde el ejecutable, así que no hace falta cambiar ninguna ruta.
