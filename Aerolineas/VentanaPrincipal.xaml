@@ -13,7 +13,7 @@
         <Border DockPanel.Dock="Top" Style="{StaticResource Cabecera}">
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="✈  Aerolíneas" Style="{StaticResource TituloCabecera}"/>
+                    <TextBlock Text="Aerolíneas" Style="{StaticResource TituloCabecera}"/>
                     <TextBlock Text="Alta de pasajeros" Style="{StaticResource SubtituloCabecera}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

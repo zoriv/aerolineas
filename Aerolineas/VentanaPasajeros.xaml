@@ -13,7 +13,7 @@
         <!-- Cabecera corporativa -->
         <Border DockPanel.Dock="Top" Style="{StaticResource Cabecera}">
             <StackPanel>
-                <TextBlock Text="✈  Aerolíneas" Style="{StaticResource TituloCabecera}"/>
+                <TextBlock Text="Aerolíneas" Style="{StaticResource TituloCabecera}"/>
                 <TextBlock Text="Listado de pasajeros" Style="{StaticResource SubtituloCabecera}"/>
             </StackPanel>
         </Border>
