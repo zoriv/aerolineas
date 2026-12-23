@@ -1,6 +1,7 @@
 using Microsoft.Office.Interop.Excel;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
@@ -109,6 +110,8 @@ namespace Aerolineas
                     fila++;
                 }
 
+                // A partir de aquí, la tabla sabe qué filas se han tocado.
+                tablaDatos.AcceptChanges();
                 return tablaDatos;
             }, guardar: false);
         }
@@ -120,7 +123,7 @@ namespace Aerolineas
                 return DBNull.Value;
             }
 
-            if (columna.ColumnName == ColFechaHoraLlegada || columna.ColumnName == ColFechaHoraSalida)
+            if (EsColumnaDeFecha(columna))
             {
                 if (valorCelda is double fechaOA)
                 {
@@ -162,17 +165,87 @@ namespace Aerolineas
                     DataRow filaDatos = tabla.Rows[fila - 2];
                     for (int col = 1; col <= tabla.Columns.Count; col++)
                     {
-                        rango.Cells[fila, col].Value2 = filaDatos[col - 1];
+                        object valor = filaDatos[col - 1];
+
+                        if (EsColumnaDeFecha(tabla.Columns[col - 1]) && BaseDeDatosExcel.TextoAFecha(valor.ToString(), out DateTime fecha))
+                        {
+                            BaseDeDatosExcel.EscribirFecha(rango.Cells[fila, col] as Range, fecha);
+                        }
+                        else
+                        {
+                            rango.Cells[fila, col].Value2 = valor == DBNull.Value ? null : valor;
+                        }
                     }
                 }
             }, guardar: true);
 
-            MessageBox.Show("¡Cambios guardados correctamente!", "Correcto", MessageBoxButton.OK);
+            tabla.AcceptChanges();
         }
 
         private void GuardarCambios_Click(object sender, RoutedEventArgs e)
         {
-            GuardarCambiosEnExcel();
+            // Cierra la celda que se esté editando; si no, ese último cambio se perdería.
+            if (!PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true) || !ValidarFechasDeLaTabla())
+            {
+                return;
+            }
+
+            try
+            {
+                GuardarCambiosEnExcel();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudieron guardar los cambios:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            MessageBox.Show("¡Cambios guardados correctamente!", "Correcto", MessageBoxButton.OK);
+        }
+
+        private static bool EsColumnaDeFecha(DataColumn columna)
+        {
+            return columna.ColumnName == ColFechaHoraLlegada || columna.ColumnName == ColFechaHoraSalida;
+        }
+
+        private bool ValidarFechasDeLaTabla()
+        {
+            foreach (DataRow fila in tabla.Rows)
+            {
+                foreach (DataColumn columna in tabla.Columns)
+                {
+                    if (EsColumnaDeFecha(columna) && !BaseDeDatosExcel.TextoAFecha(fila[columna].ToString(), out _))
+                    {
+                        MessageBox.Show(
+                            $"El pasajero con Id {fila[ColId]} tiene una fecha mal escrita.\nTiene que ser así: 31/12/2026 18:30",
+                            "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Si hay cambios sin guardar, pregunta antes de seguir. Devuelve true si se puede continuar.
+        /// </summary>
+        private bool ConfirmarPerderCambios()
+        {
+            bool edicionCerrada = PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true);
+            if (edicionCerrada && tabla.GetChanges() == null)
+            {
+                return true;
+            }
+
+            return MessageBox.Show(
+                "Hay cambios sin guardar en la tabla y se van a perder. ¿Quieres continuar?",
+                "Cambios sin guardar", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        }
+
+        private void Ventana_Cerrando(object sender, CancelEventArgs e)
+        {
+            e.Cancel = !ConfirmarPerderCambios();
         }
 
         private void FiltrarDatos()
@@ -211,6 +284,11 @@ namespace Aerolineas
         {
             if (PasajerosDataGrid.SelectedItem is DataRowView elementoSeleccionado)
             {
+                if (!ConfirmarPerderCambios())
+                {
+                    return;
+                }
+
                 int idAEliminar = Convert.ToInt32(elementoSeleccionado.Row[ColId]);
 
                 try
@@ -233,7 +311,7 @@ namespace Aerolineas
 
         private void ActualizarTabla_Click(object sender, RoutedEventArgs e)
         {
-            if (CargarTabla())
+            if (ConfirmarPerderCambios() && CargarTabla())
             {
                 MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
             }

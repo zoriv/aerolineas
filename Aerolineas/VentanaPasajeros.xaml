@@ -5,9 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aerolineas"
         mc:Ignorable="d"
-        Title="Pasajeros" Height="560" Width="1180" MinHeight="450" MinWidth="760"
+        Title="Pasajeros" Height="560" Width="1180" MinHeight="450" MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Fondo}" Loaded="Ventana_Cargada">
+        Background="{StaticResource Fondo}" Loaded="Ventana_Cargada" Closing="Ventana_Cerrando">
 
     <DockPanel>
         <!-- Cabecera corporativa -->
@@ -42,11 +42,12 @@
 
             <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button Content="Eliminar pasajero" Style="{StaticResource BotonPeligro}" Width="170" Height="38" Margin="0,0,12,0" Click="EliminarPasajero_Click"/>
-                <Button Content="Actualizar tabla" Style="{StaticResource BotonPrincipal}" Width="170" Height="38" Click="ActualizarTabla_Click"/>
+                <Button Content="Actualizar tabla" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>
+                <Button Content="Guardar cambios" Style="{StaticResource BotonPrincipal}" Width="170" Height="38" Click="GuardarCambios_Click"/>
             </StackPanel>
         </Grid>
 
-        <DataGrid Name="PasajerosDataGrid" AutoGenerateColumns="False" Margin="20,20,20,0">
+        <DataGrid Name="PasajerosDataGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Margin="20,20,20,0">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Id" Binding="{Binding Path=id}" IsReadOnly="True" />
                 <DataGridComboBoxColumn x:Name="ColumnaCompania" Header="Compañía aérea" SelectedValueBinding="{Binding Path=compania, Mode=TwoWay}" />
