@@ -35,7 +35,8 @@ namespace Aerolineas
             EstiloVentana.AplicarBarraDeTitulo(this);
         }
 
-        private void CargarTabla()
+        /// <returns>true si se ha podido leer el Excel.</returns>
+        private bool CargarTabla()
         {
             try
             {
@@ -46,11 +47,12 @@ namespace Aerolineas
                 MessageBox.Show(
                     $"No se pudo leer la base de datos:\n{VariablesGlobales.RutaArchivo}\n\n{ex.Message}",
                     "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                return false;
             }
 
             PasajerosDataGrid.ItemsSource = tabla.DefaultView;
             FiltrarDatos();
+            return true;
         }
 
         private static Type TipoDeColumna(string nombreColumna)
@@ -210,7 +212,17 @@ namespace Aerolineas
             if (PasajerosDataGrid.SelectedItem is DataRowView elementoSeleccionado)
             {
                 int idAEliminar = Convert.ToInt32(elementoSeleccionado.Row[ColId]);
-                EliminarPasajero(idAEliminar);
+
+                try
+                {
+                    EliminarPasajero(idAEliminar);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"No se pudo eliminar el pasajero:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 CargarTabla();
             }
             else
@@ -221,8 +233,10 @@ namespace Aerolineas
 
         private void ActualizarTabla_Click(object sender, RoutedEventArgs e)
         {
-            CargarTabla();
-            MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
+            if (CargarTabla())
+            {
+                MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
+            }
         }
 
         private static void EliminarPasajero(int idPasajero)

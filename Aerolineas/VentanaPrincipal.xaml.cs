@@ -113,16 +113,19 @@ namespace Aerolineas
                 return;
             }
 
-            BaseDeDatosExcel.Usar(libro =>
+            try
             {
-                HojaExcel hoja = libro.Sheets[HojaClientes];
-
-                int fila = BuscarSiguienteFilaVacia(hoja);
-                if (fila != -1)
+                BaseDeDatosExcel.Usar(libro =>
                 {
-                    InsertarNuevaFila(hoja, fila);
-                }
-            }, guardar: true);
+                    HojaExcel hoja = libro.Sheets[HojaClientes];
+                    InsertarNuevaFila(hoja, BuscarSiguienteFilaVacia(hoja));
+                }, guardar: true);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo guardar el pasajero:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
 
             MessageBox.Show("Datos guardados correctamente.", "Guardar", MessageBoxButton.OK, MessageBoxImage.Information);
         }

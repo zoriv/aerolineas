@@ -67,6 +67,13 @@ namespace Aerolineas
             try
             {
                 libro = excel.Workbooks.Open(VariablesGlobales.RutaArchivo);
+
+                // Si el Excel ya está abierto en otro sitio, solo deja leerlo y no se podría guardar.
+                if (guardar && libro.ReadOnly)
+                {
+                    throw new InvalidOperationException("El Excel está abierto en otro programa o es de solo lectura. Ciérralo y vuelve a intentarlo.");
+                }
+
                 T resultado = operacion(libro);
 
                 if (guardar)
