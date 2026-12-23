@@ -6,9 +6,10 @@ Los datos se guardan en un Excel (`basededatos.xlsx`) que hace de base de datos.
 ## Funciones
 
 - Alta de pasajeros: compañía aérea, país de origen y destino, fechas de llegada y salida, datos de contacto y clase business.
-- Validación de los datos (email, teléfono, fechas en el futuro…).
+- Validación de los datos (email, teléfono, llegada en el futuro, salida después de la llegada, países distintos…).
 - Listado de pasajeros con filtros por compañía, país de origen y país de destino.
-- Eliminación de pasajeros (los Id se renumeran automáticamente).
+- Edición de los pasajeros en la propia tabla, con el botón **Guardar cambios**.
+- Eliminación de pasajeros con confirmación (los Id se renumeran automáticamente).
 
 ## Tecnologías
 
@@ -28,9 +29,11 @@ Los datos se guardan en un Excel (`basededatos.xlsx`) que hace de base de datos.
 
 1. Clona el repositorio:
    ```bash
-   git clone https://github.com/zoriv/Airlines.git
+   git clone https://github.com/zoriv/aerolineas.git
    ```
 2. Abre `Aerolineas.slnx` con Visual Studio 2026.
 3. Pulsa **F5** para compilar y ejecutar.
 
 La aplicación busca `basededatos.xlsx` automáticamente subiendo carpetas desde el ejecutable, así que no hace falta cambiar ninguna ruta.
+
+> **Ojo:** cierra `basededatos.xlsx` en Excel antes de guardar o eliminar pasajeros; si está abierto, la aplicación te avisará y no guardará nada.
