@@ -23,7 +23,6 @@ namespace Aerolineas
         private const int HojaPaises = 3;
 
         private const string FormatoHora = "HH:mm";
-        private const string FormatoFechaHora = "dd/MM/yyyy HH:mm";
 
         private readonly TablaDatos tabla = new TablaDatos();
 
@@ -253,8 +252,8 @@ namespace Aerolineas
             hoja.Cells[fila, 2].Value = CompaniaComboBox.SelectedValue.ToString();
             hoja.Cells[fila, 3].Value = PaisOrigenComboBox.SelectedValue.ToString();
             hoja.Cells[fila, 4].Value = PaisDestinoComboBox.SelectedValue.ToString();
-            hoja.Cells[fila, 5].Value = fechaHoraLlegada.ToString(FormatoFechaHora);
-            hoja.Cells[fila, 6].Value = fechaHoraSalida.ToString(FormatoFechaHora);
+            BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 5] as Range, fechaHoraLlegada);
+            BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 6] as Range, fechaHoraSalida);
             hoja.Cells[fila, 7].Value = NombreTextBox.Text;
             hoja.Cells[fila, 8].Value = EmailContactoTextBox.Text;
             hoja.Cells[fila, 9].Value = TelefonoContactoTextBox.Text;

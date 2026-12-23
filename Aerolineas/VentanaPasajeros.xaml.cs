@@ -17,7 +17,6 @@ namespace Aerolineas
     {
         private const int HojaClientes = 1;
         private const int SinSeleccion = -1;
-        private const string FormatoFechaHora = "dd/MM/yyyy HH:mm";
 
         // Nombres de las columnas (cabeceras de la hoja "clientes" del Excel)
         private const string ColId = "id";
@@ -123,11 +122,11 @@ namespace Aerolineas
             {
                 if (valorCelda is double fechaOA)
                 {
-                    return DateTime.FromOADate(fechaOA).ToString(FormatoFechaHora);
+                    return BaseDeDatosExcel.FechaATexto(DateTime.FromOADate(fechaOA));
                 }
                 if (valorCelda is DateTime fecha)
                 {
-                    return fecha.ToString(FormatoFechaHora);
+                    return BaseDeDatosExcel.FechaATexto(fecha);
                 }
                 return valorCelda.ToString();
             }

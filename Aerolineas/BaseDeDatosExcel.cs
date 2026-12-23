@@ -1,7 +1,9 @@
 using System;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using AplicacionExcel = Microsoft.Office.Interop.Excel.Application;
 using LibroExcel = Microsoft.Office.Interop.Excel.Workbook;
+using Range = Microsoft.Office.Interop.Excel.Range;
 
 namespace Aerolineas
 {
@@ -11,6 +13,29 @@ namespace Aerolineas
     /// </summary>
     public static class BaseDeDatosExcel
     {
+        /// <summary>Formato con el que se enseñan las fechas en la aplicación.</summary>
+        private const string FormatoFechaHora = "dd/MM/yyyy HH:mm";
+
+        public static string FechaATexto(DateTime fecha)
+        {
+            return fecha.ToString(FormatoFechaHora, CultureInfo.InvariantCulture);
+        }
+
+        public static bool TextoAFecha(string texto, out DateTime fecha)
+        {
+            return DateTime.TryParseExact(texto, FormatoFechaHora, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha);
+        }
+
+        /// <summary>
+        /// Guarda la fecha como fecha de verdad y no como texto. Si se le pasa texto, Excel lo lee
+        /// en formato americano y 05/01 (5 de enero) acaba siendo el 1 de mayo.
+        /// </summary>
+        public static void EscribirFecha(Range celda, DateTime fecha)
+        {
+            celda.NumberFormat = "dd/mm/yyyy hh:mm";
+            celda.Value2 = fecha.ToOADate();
+        }
+
         public static T Usar<T>(Func<LibroExcel, T> operacion, bool guardar)
         {
             try
