@@ -26,6 +26,7 @@ namespace Aerolineas
         private const string ColPaisDestino = "paisDestino";
         private const string ColFechaHoraLlegada = "fechaHoraLlegada";
         private const string ColFechaHoraSalida = "fechaHoraSalida";
+        private const string ColNombre = "nombre";
         private const string ColClaseBusiness = "claseBusiness";
 
         private TablaDatos tabla = new TablaDatos();
@@ -290,6 +291,14 @@ namespace Aerolineas
                 }
 
                 int idAEliminar = Convert.ToInt32(elementoSeleccionado.Row[ColId]);
+
+                MessageBoxResult respuesta = MessageBox.Show(
+                    $"¿Seguro que quieres eliminar a {elementoSeleccionado.Row[ColNombre]} (Id {idAEliminar})?\nNo se puede deshacer.",
+                    "Eliminar pasajero", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (respuesta != MessageBoxResult.Yes)
+                {
+                    return;
+                }
 
                 try
                 {
