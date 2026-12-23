@@ -127,12 +127,31 @@ namespace Aerolineas
                 return;
             }
 
+            LimpiarFormulario();
             MessageBox.Show("Datos guardados correctamente.", "Guardar", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        /// <summary>
+        /// Deja el formulario vacío para el siguiente pasajero. El Id no se borra, para ver cuál se ha asignado.
+        /// </summary>
+        private void LimpiarFormulario()
+        {
+            CompaniaComboBox.SelectedIndex = -1;
+            PaisOrigenComboBox.SelectedIndex = -1;
+            PaisDestinoComboBox.SelectedIndex = -1;
+            FechaLlegadaDatePicker.SelectedDate = null;
+            FechaSalidaDatePicker.SelectedDate = null;
+            HoraLlegadaTextBox.Text = "00:00";
+            HoraSalidaTextBox.Text = "00:00";
+            NombreTextBox.Clear();
+            EmailContactoTextBox.Clear();
+            TelefonoContactoTextBox.Clear();
+            ClaseBusinessCheckBox.IsChecked = false;
         }
 
         private bool ValidarCampos()
         {
-            if (CompaniaComboBox.SelectedItem == null || string.IsNullOrEmpty(NombreTextBox.Text))
+            if (CompaniaComboBox.SelectedItem == null || string.IsNullOrWhiteSpace(NombreTextBox.Text))
             {
                 MostrarErrorValidacion("La compañía aérea y el nombre no pueden estar vacíos.");
                 return false;
@@ -141,6 +160,12 @@ namespace Aerolineas
             if (PaisOrigenComboBox.SelectedItem == null || PaisDestinoComboBox.SelectedItem == null)
             {
                 MostrarErrorValidacion("Selecciona un país de origen y un país de destino válidos.");
+                return false;
+            }
+
+            if ((int)PaisOrigenComboBox.SelectedValue == (int)PaisDestinoComboBox.SelectedValue)
+            {
+                MostrarErrorValidacion("El país de origen y el de destino no pueden ser el mismo.");
                 return false;
             }
 
@@ -156,15 +181,30 @@ namespace Aerolineas
                 return false;
             }
 
-            if (!EsFechaHoraValida(FechaLlegadaDatePicker.SelectedDate, HoraLlegadaTextBox.Text))
+            DateTime? llegada = LeerFechaHora(FechaLlegadaDatePicker, HoraLlegadaTextBox);
+            if (llegada == null)
             {
-                MostrarErrorValidacion("Introduce una fecha y hora de llegada válidas.");
+                MostrarErrorValidacion("Introduce una fecha y hora de llegada válidas (hora como 18:30).");
                 return false;
             }
 
-            if (!EsFechaHoraValida(FechaSalidaDatePicker.SelectedDate, HoraSalidaTextBox.Text))
+            DateTime? salida = LeerFechaHora(FechaSalidaDatePicker, HoraSalidaTextBox);
+            if (salida == null)
             {
-                MostrarErrorValidacion("Introduce una fecha y hora de salida válidas.");
+                MostrarErrorValidacion("Introduce una fecha y hora de salida válidas (hora como 18:30).");
+                return false;
+            }
+
+            if (llegada < DateTime.Now)
+            {
+                MostrarErrorValidacion("La fecha de llegada está en el pasado.");
+                return false;
+            }
+
+            // El pasajero primero llega al destino y luego sale de él.
+            if (salida <= llegada)
+            {
+                MostrarErrorValidacion("La salida tiene que ser después de la llegada.");
                 return false;
             }
 
@@ -193,27 +233,18 @@ namespace Aerolineas
             return !string.IsNullOrEmpty(telefono) && telefono.All(char.IsDigit);
         }
 
-        private static bool EsFechaHoraValida(DateTime? fecha, string textoHora)
+        /// <summary>
+        /// Junta la fecha del calendario con la hora escrita (HH:mm). Devuelve null si alguna no vale.
+        /// </summary>
+        private static DateTime? LeerFechaHora(DatePicker calendario, System.Windows.Controls.TextBox cajaHora)
         {
-            if (fecha == null || string.IsNullOrEmpty(textoHora))
+            if (calendario.SelectedDate == null ||
+                !DateTime.TryParseExact(cajaHora.Text, FormatoHora, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime hora))
             {
-                return false;
+                return null;
             }
 
-            if (!DateTime.TryParseExact(textoHora, FormatoHora, null, DateTimeStyles.None, out DateTime hora))
-            {
-                return false;
-            }
-
-            DateTime fechaHoraSeleccionada = new DateTime(fecha.Value.Year, fecha.Value.Month, fecha.Value.Day, hora.Hour, hora.Minute, 0);
-
-            if (fechaHoraSeleccionada < DateTime.Now)
-            {
-                MessageBox.Show("La fecha está en el pasado.", "Error en la fecha", MessageBoxButton.OK, MessageBoxImage.Error);
-                return false;
-            }
-
-            return true;
+            return calendario.SelectedDate.Value.Date + hora.TimeOfDay;
         }
 
         private static int BuscarSiguienteFilaVacia(HojaExcel hoja)
@@ -228,26 +259,11 @@ namespace Aerolineas
             return fila;
         }
 
-        /// <summary>
-        /// Combina la fecha del calendario con la hora escrita (HH:mm).
-        /// </summary>
-        private static DateTime CombinarFechaYHora(DateTime fecha, string textoHora)
-        {
-            if (DateTime.TryParseExact(textoHora, FormatoHora, null, DateTimeStyles.None, out DateTime hora))
-            {
-                return new DateTime(fecha.Year, fecha.Month, fecha.Day, hora.Hour, hora.Minute, 0);
-            }
-
-            return fecha;
-        }
-
         private void InsertarNuevaFila(HojaExcel hoja, int fila)
         {
-            DateTime fechaLlegada = FechaLlegadaDatePicker.SelectedDate ?? DateTime.Now;
-            DateTime fechaSalida = FechaSalidaDatePicker.SelectedDate ?? DateTime.Now;
-
-            DateTime fechaHoraLlegada = CombinarFechaYHora(fechaLlegada, HoraLlegadaTextBox.Text);
-            DateTime fechaHoraSalida = CombinarFechaYHora(fechaSalida, HoraSalidaTextBox.Text);
+            // ValidarCampos ya ha comprobado que las dos fechas son correctas.
+            DateTime fechaHoraLlegada = LeerFechaHora(FechaLlegadaDatePicker, HoraLlegadaTextBox).Value;
+            DateTime fechaHoraSalida = LeerFechaHora(FechaSalidaDatePicker, HoraSalidaTextBox).Value;
 
             int nuevoId = GenerarNuevoId(hoja, fila - 1);
 
