@@ -1,14 +1,12 @@
 using Microsoft.Office.Interop.Excel;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
 using Range = Microsoft.Office.Interop.Excel.Range;
-using TablaDatos = System.Data.DataTable;
 
 namespace Aerolineas
 {
@@ -24,27 +22,10 @@ namespace Aerolineas
 
         private const string FormatoHora = "HH:mm";
 
-        private readonly TablaDatos tabla = new TablaDatos();
-
         public VentanaPrincipal()
         {
             InitializeComponent();
             EstiloVentana.AplicarBarraDeTitulo(this);
-            CrearTabla();
-        }
-
-        private void CrearTabla()
-        {
-            tabla.Columns.Add("Id", typeof(int));
-            tabla.Columns.Add("Compañía aérea", typeof(string));
-            tabla.Columns.Add("País de origen", typeof(int));
-            tabla.Columns.Add("País de destino", typeof(int));
-            tabla.Columns.Add("Fecha y hora de llegada", typeof(DateTime));
-            tabla.Columns.Add("Fecha y hora de salida", typeof(DateTime));
-            tabla.Columns.Add("Nombre", typeof(string));
-            tabla.Columns.Add("Email de contacto", typeof(string));
-            tabla.Columns.Add("Teléfono de contacto", typeof(string));
-            tabla.Columns.Add("Clase business", typeof(bool));
         }
 
         private void Ventana_Cargada(object sender, RoutedEventArgs e)
@@ -287,31 +268,10 @@ namespace Aerolineas
             return ultimoId + 1;
         }
 
-        private static int BuscarFilaPorId(HojaExcel hoja, string id)
-        {
-            Range rango = hoja.UsedRange;
-            int fila = 1;
-
-            while ((rango.Cells[fila, 1] as Range).Value2 != null)
-            {
-                if (hoja.Cells[fila, 1].Value?.ToString() == id)
-                {
-                    return fila;
-                }
-                fila++;
-            }
-
-            return -1;
-        }
-
         private void AbrirVentana_Click(object sender, RoutedEventArgs e)
         {
             VentanaPasajeros ventanaPasajeros = new VentanaPasajeros();
             ventanaPasajeros.Show();
-        }
-
-        private void PaisOrigenComboBox_SeleccionCambiada(object sender, SelectionChangedEventArgs e)
-        {
         }
     }
 }

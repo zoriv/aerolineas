@@ -28,7 +28,7 @@
             <ComboBox Name="CompaniaComboBox" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,20,0,0" Width="200" Height="25" />
 
             <TextBlock Text="País de origen:" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,60,0,0" Style="{StaticResource Etiqueta}"/>
-            <ComboBox Name="PaisOrigenComboBox" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,60,0,0" Width="200" Height="25" SelectionChanged="PaisOrigenComboBox_SeleccionCambiada"/>
+            <ComboBox Name="PaisOrigenComboBox" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,60,0,0" Width="200" Height="25"/>
 
             <TextBlock Text="País de destino:" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,100,0,0" Style="{StaticResource Etiqueta}"/>
             <ComboBox Name="PaisDestinoComboBox" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,100,0,0" Width="200" Height="25" />
