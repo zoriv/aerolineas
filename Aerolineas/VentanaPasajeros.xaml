@@ -29,6 +29,7 @@
                 <RowDefinition Height="32"/>
                 <RowDefinition Height="32"/>
                 <RowDefinition Height="32"/>
+                <RowDefinition Height="32"/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Text="Compañía aérea:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
@@ -40,7 +41,10 @@
             <TextBlock Grid.Row="2" Text="País de destino:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
             <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FiltroPaisDestinoComboBox" Height="24" SelectionChanged="Filtro_SeleccionCambiada" DisplayMemberPath="Value" SelectedValuePath="Key"/>
 
-            <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <TextBlock Grid.Row="3" Text="Nombre:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <TextBox Grid.Row="3" Grid.Column="1" x:Name="FiltroNombreTextBox" Height="24" TextChanged="FiltroNombre_TextoCambiado"/>
+
+            <StackPanel Grid.Column="2" Grid.RowSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button Content="Eliminar pasajero" Style="{StaticResource BotonPeligro}" Width="170" Height="38" Margin="0,0,12,0" Click="EliminarPasajero_Click"/>
                 <Button Content="Actualizar tabla" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>
                 <Button Content="Guardar cambios" Style="{StaticResource BotonPrincipal}" Width="170" Height="38" Click="GuardarCambios_Click"/>

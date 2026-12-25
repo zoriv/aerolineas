@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
@@ -256,6 +257,9 @@ namespace Aerolineas
                 return;
             }
 
+            // Si hay una celda a medio editar, la cierra antes de cambiar las filas que se ven.
+            PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true);
+
             string expresionFiltro = " 1=1 ";
 
             if (FiltroCompaniaComboBox.SelectedValue is int compania && compania != SinSeleccion)
@@ -273,7 +277,48 @@ namespace Aerolineas
                 expresionFiltro += $" AND {ColPaisDestino} = {paisDestino}";
             }
 
+            string nombre = FiltroNombreTextBox.Text.Trim();
+            if (nombre != "")
+            {
+                expresionFiltro += $" AND {ColNombre} LIKE '%{EscaparParaLike(nombre)}%'";
+            }
+
             vista.RowFilter = expresionFiltro;
+        }
+
+        /// <summary>
+        /// Prepara el texto para buscarlo tal cual: sin esto, escribir una comilla (O'Brien)
+        /// o un símbolo como * o [ rompería el filtro.
+        /// </summary>
+        private static string EscaparParaLike(string texto)
+        {
+            StringBuilder resultado = new StringBuilder();
+
+            foreach (char letra in texto)
+            {
+                switch (letra)
+                {
+                    case '\'':
+                        resultado.Append("''");
+                        break;
+                    case '*':
+                    case '%':
+                    case '[':
+                    case ']':
+                        resultado.Append('[').Append(letra).Append(']');
+                        break;
+                    default:
+                        resultado.Append(letra);
+                        break;
+                }
+            }
+
+            return resultado.ToString();
+        }
+
+        private void FiltroNombre_TextoCambiado(object sender, TextChangedEventArgs e)
+        {
+            FiltrarDatos();
         }
 
         private void Filtro_SeleccionCambiada(object sender, SelectionChangedEventArgs e)
