@@ -22,6 +22,8 @@ namespace Aerolineas
 
         private const string FormatoHora = "HH:mm";
 
+        private VentanaPasajeros ventanaPasajeros;
+
         public VentanaPrincipal()
         {
             InitializeComponent();
@@ -254,7 +256,20 @@ namespace Aerolineas
 
         private void AbrirVentana_Click(object sender, RoutedEventArgs e)
         {
-            VentanaPasajeros ventanaPasajeros = new VentanaPasajeros();
+            // Si ya está abierta, se trae al frente en vez de abrir otra.
+            if (ventanaPasajeros != null)
+            {
+                if (ventanaPasajeros.WindowState == WindowState.Minimized)
+                {
+                    ventanaPasajeros.WindowState = WindowState.Normal;
+                }
+
+                ventanaPasajeros.Activate();
+                return;
+            }
+
+            ventanaPasajeros = new VentanaPasajeros();
+            ventanaPasajeros.Closed += (s, args) => ventanaPasajeros = null;
             ventanaPasajeros.Show();
         }
     }
