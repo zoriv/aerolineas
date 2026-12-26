@@ -31,6 +31,16 @@ namespace Aerolineas
             celda.Value2 = fecha.ToOADate();
         }
 
+        /// <summary>
+        /// Guarda el valor como texto. Sirve para los teléfonos: si Excel los trata como números,
+        /// se come los ceros del principio.
+        /// </summary>
+        public static void EscribirTexto(Range celda, string texto)
+        {
+            celda.NumberFormat = "@";
+            celda.Value2 = texto;
+        }
+
         public static T Usar<T>(Func<LibroExcel, T> operacion, bool guardar)
         {
             try

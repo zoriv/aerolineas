@@ -256,7 +256,7 @@ namespace Aerolineas
             BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 6] as Range, fechaHoraSalida);
             hoja.Cells[fila, 7].Value = NombreTextBox.Text;
             hoja.Cells[fila, 8].Value = EmailContactoTextBox.Text;
-            hoja.Cells[fila, 9].Value = TelefonoContactoTextBox.Text;
+            BaseDeDatosExcel.EscribirTexto(hoja.Cells[fila, 9] as Range, TelefonoContactoTextBox.Text);
             hoja.Cells[fila, 10].Value = ClaseBusinessCheckBox.IsChecked == true;
 
             IdTextBox.Text = nuevoId.ToString();

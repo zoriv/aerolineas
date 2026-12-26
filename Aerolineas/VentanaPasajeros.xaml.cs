@@ -28,6 +28,7 @@ namespace Aerolineas
         private const string ColFechaHoraLlegada = "fechaHoraLlegada";
         private const string ColFechaHoraSalida = "fechaHoraSalida";
         private const string ColNombre = "nombre";
+        private const string ColTelefono = "telefonoContacto";
         private const string ColClaseBusiness = "claseBusiness";
 
         private TablaDatos tabla = new TablaDatos();
@@ -175,6 +176,10 @@ namespace Aerolineas
                         if (valor is DateTime fecha)
                         {
                             BaseDeDatosExcel.EscribirFecha(rango.Cells[fila, col] as Range, fecha);
+                        }
+                        else if (tabla.Columns[col - 1].ColumnName == ColTelefono && valor is string telefono)
+                        {
+                            BaseDeDatosExcel.EscribirTexto(rango.Cells[fila, col] as Range, telefono);
                         }
                         else
                         {
