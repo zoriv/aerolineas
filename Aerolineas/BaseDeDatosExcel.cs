@@ -13,13 +13,8 @@ namespace Aerolineas
     /// </summary>
     public static class BaseDeDatosExcel
     {
-        /// <summary>Formato con el que se enseñan las fechas en la aplicación.</summary>
+        /// <summary>Formato de las fechas que están guardadas en el Excel como texto.</summary>
         private const string FormatoFechaHora = "dd/MM/yyyy HH:mm";
-
-        public static string FechaATexto(DateTime fecha)
-        {
-            return fecha.ToString(FormatoFechaHora, CultureInfo.InvariantCulture);
-        }
 
         public static bool TextoAFecha(string texto, out DateTime fecha)
         {

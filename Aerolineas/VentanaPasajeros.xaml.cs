@@ -67,6 +67,9 @@ namespace Aerolineas
                 case ColPaisOrigen:
                 case ColPaisDestino:
                     return typeof(int);
+                case ColFechaHoraLlegada:
+                case ColFechaHoraSalida:
+                    return typeof(DateTime);
                 case ColClaseBusiness:
                     return typeof(bool);
                 default:
@@ -129,13 +132,13 @@ namespace Aerolineas
             {
                 if (valorCelda is double fechaOA)
                 {
-                    return BaseDeDatosExcel.FechaATexto(DateTime.FromOADate(fechaOA));
+                    return DateTime.FromOADate(fechaOA);
                 }
                 if (valorCelda is DateTime fecha)
                 {
-                    return BaseDeDatosExcel.FechaATexto(fecha);
+                    return fecha;
                 }
-                return valorCelda.ToString();
+                return BaseDeDatosExcel.TextoAFecha(valorCelda.ToString(), out DateTime fechaEscrita) ? fechaEscrita : DBNull.Value;
             }
 
             if (columna.DataType == typeof(int))
@@ -169,7 +172,7 @@ namespace Aerolineas
                     {
                         object valor = filaDatos[col - 1];
 
-                        if (EsColumnaDeFecha(tabla.Columns[col - 1]) && BaseDeDatosExcel.TextoAFecha(valor.ToString(), out DateTime fecha))
+                        if (valor is DateTime fecha)
                         {
                             BaseDeDatosExcel.EscribirFecha(rango.Cells[fila, col] as Range, fecha);
                         }
@@ -187,7 +190,15 @@ namespace Aerolineas
         private void GuardarCambios_Click(object sender, RoutedEventArgs e)
         {
             // Cierra la celda que se esté editando; si no, ese último cambio se perdería.
-            if (!PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true) || !ValidarFechasDeLaTabla())
+            if (!PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true))
+            {
+                MessageBox.Show(
+                    "La celda marcada en rojo no es válida. Las fechas van así: 31/12/2026 18:30",
+                    "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            if (!ValidarFechasDeLaTabla())
             {
                 return;
             }
@@ -216,10 +227,10 @@ namespace Aerolineas
             {
                 foreach (DataColumn columna in tabla.Columns)
                 {
-                    if (EsColumnaDeFecha(columna) && !BaseDeDatosExcel.TextoAFecha(fila[columna].ToString(), out _))
+                    if (EsColumnaDeFecha(columna) && fila[columna] == DBNull.Value)
                     {
                         MessageBox.Show(
-                            $"El pasajero con Id {fila[ColId]} tiene una fecha mal escrita.\nTiene que ser así: 31/12/2026 18:30",
+                            $"El pasajero con Id {fila[ColId]} tiene una fecha vacía o mal escrita.\nTiene que ser así: 31/12/2026 18:30",
                             "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
                         return false;
                     }

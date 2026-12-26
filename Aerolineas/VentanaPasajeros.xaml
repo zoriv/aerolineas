@@ -57,8 +57,8 @@
                 <DataGridComboBoxColumn x:Name="ColumnaCompania" Header="Compañía aérea" SelectedValueBinding="{Binding Path=compania, Mode=TwoWay}" />
                 <DataGridComboBoxColumn x:Name="ColumnaPaisOrigen" Header="País de origen" SelectedValueBinding="{Binding Path=paisOrigen, Mode=TwoWay}" />
                 <DataGridComboBoxColumn x:Name="ColumnaPaisDestino" Header="País de destino" SelectedValueBinding="{Binding Path=paisDestino, Mode=TwoWay}" />
-                <DataGridTextColumn Header="Fecha y hora de llegada" Binding="{Binding Path=fechaHoraLlegada}" />
-                <DataGridTextColumn Header="Fecha y hora de salida" Binding="{Binding Path=fechaHoraSalida}" />
+                <DataGridTextColumn Header="Fecha y hora de llegada" Binding="{Binding Path=fechaHoraLlegada, StringFormat='dd/MM/yyyy HH:mm', ConverterCulture='es-ES'}" />
+                <DataGridTextColumn Header="Fecha y hora de salida" Binding="{Binding Path=fechaHoraSalida, StringFormat='dd/MM/yyyy HH:mm', ConverterCulture='es-ES'}" />
                 <DataGridTextColumn Header="Nombre" Binding="{Binding Path=nombre}" />
                 <DataGridTextColumn Header="Email de contacto" Binding="{Binding Path=emailContacto}" />
                 <DataGridTextColumn Header="Teléfono de contacto" Binding="{Binding Path=telefonoContacto}" />
