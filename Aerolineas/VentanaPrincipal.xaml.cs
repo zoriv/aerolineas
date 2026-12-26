@@ -149,7 +149,7 @@ namespace Aerolineas
                 return false;
             }
 
-            if (!EsEmailValido(EmailContactoTextBox.Text))
+            if (!Validaciones.EsEmailValido(EmailContactoTextBox.Text))
             {
                 MostrarErrorValidacion("Introduce un email válido.");
                 return false;
@@ -196,18 +196,6 @@ namespace Aerolineas
             MessageBox.Show(mensaje, "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
-        private static bool EsEmailValido(string email)
-        {
-            int posicionArroba = email.IndexOf('@');
-            if (posicionArroba <= 0)
-            {
-                return false;
-            }
-
-            int posicionPunto = email.IndexOf('.', posicionArroba);
-            return posicionPunto > posicionArroba;
-        }
-
         /// <summary>
         /// Junta la fecha del calendario con la hora escrita (HH:mm). Devuelve null si alguna no vale.
         /// </summary>
@@ -249,7 +237,7 @@ namespace Aerolineas
             BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 5] as Range, fechaHoraLlegada);
             BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 6] as Range, fechaHoraSalida);
             hoja.Cells[fila, 7].Value = NombreTextBox.Text;
-            hoja.Cells[fila, 8].Value = EmailContactoTextBox.Text;
+            hoja.Cells[fila, 8].Value = EmailContactoTextBox.Text.Trim();
             BaseDeDatosExcel.EscribirTexto(hoja.Cells[fila, 9] as Range, TelefonoContactoTextBox.Text.Trim());
             hoja.Cells[fila, 10].Value = ClaseBusinessCheckBox.IsChecked == true;
 
