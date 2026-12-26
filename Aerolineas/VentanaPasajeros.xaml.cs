@@ -332,6 +332,15 @@ namespace Aerolineas
             return resultado.ToString();
         }
 
+        private void QuitarFiltros_Click(object sender, RoutedEventArgs e)
+        {
+            // La primera opción de cada lista es "(sin selección)".
+            FiltroCompaniaComboBox.SelectedIndex = 0;
+            FiltroPaisOrigenComboBox.SelectedIndex = 0;
+            FiltroPaisDestinoComboBox.SelectedIndex = 0;
+            FiltroNombreTextBox.Clear();
+        }
+
         private void FiltroNombre_TextoCambiado(object sender, TextChangedEventArgs e)
         {
             FiltrarDatos();
