@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Windows.Input;
 using AplicacionExcel = Microsoft.Office.Interop.Excel.Application;
 using LibroExcel = Microsoft.Office.Interop.Excel.Workbook;
 using Range = Microsoft.Office.Interop.Excel.Range;
@@ -43,6 +44,9 @@ namespace Aerolineas
 
         public static T Usar<T>(Func<LibroExcel, T> operacion, bool guardar)
         {
+            // Excel tarda un poco: con el cursor de espera se ve que la app está trabajando.
+            Mouse.OverrideCursor = Cursors.Wait;
+
             try
             {
                 return UsarInterno(operacion, guardar);
@@ -55,6 +59,8 @@ namespace Aerolineas
                 GC.WaitForPendingFinalizers();
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
+
+                Mouse.OverrideCursor = null;
             }
         }
 
