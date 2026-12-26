@@ -28,6 +28,7 @@ namespace Aerolineas
         private const string ColFechaHoraLlegada = "fechaHoraLlegada";
         private const string ColFechaHoraSalida = "fechaHoraSalida";
         private const string ColNombre = "nombre";
+        private const string ColEmail = "emailContacto";
         private const string ColTelefono = "telefonoContacto";
         private const string ColClaseBusiness = "claseBusiness";
 
@@ -203,7 +204,7 @@ namespace Aerolineas
                 return;
             }
 
-            if (!ValidarFechasDeLaTabla())
+            if (!ValidarFechasDeLaTabla() || !ValidarFilasCambiadas())
             {
                 return;
             }
@@ -243,6 +244,56 @@ namespace Aerolineas
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Aplica las mismas reglas que el formulario, pero solo a las filas que se han tocado:
+        /// así un dato antiguo mal puesto no impide guardar lo demás.
+        /// </summary>
+        private bool ValidarFilasCambiadas()
+        {
+            foreach (DataRow fila in tabla.Rows)
+            {
+                string error = fila.RowState == DataRowState.Modified ? BuscarError(fila) : null;
+                if (error != null)
+                {
+                    MessageBox.Show($"Pasajero con Id {fila[ColId]}: {error}", "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <returns>El primer error de la fila, o null si está todo bien.</returns>
+        private static string BuscarError(DataRow fila)
+        {
+            if (string.IsNullOrWhiteSpace(fila[ColNombre].ToString()))
+            {
+                return "el nombre no puede estar vacío.";
+            }
+
+            if (fila[ColPaisOrigen].Equals(fila[ColPaisDestino]))
+            {
+                return "el país de origen y el de destino no pueden ser el mismo.";
+            }
+
+            if (!Validaciones.EsEmailValido(fila[ColEmail].ToString()))
+            {
+                return "el email no es válido.";
+            }
+
+            if (!Validaciones.EsTelefonoValido(fila[ColTelefono].ToString()))
+            {
+                return "el teléfono no es válido.";
+            }
+
+            if ((DateTime)fila[ColFechaHoraSalida] <= (DateTime)fila[ColFechaHoraLlegada])
+            {
+                return "la salida tiene que ser después de la llegada.";
+            }
+
+            return null;
         }
 
         /// <summary>
