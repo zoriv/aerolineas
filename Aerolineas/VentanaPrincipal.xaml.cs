@@ -28,6 +28,10 @@ namespace Aerolineas
         {
             InitializeComponent();
             EstiloVentana.AplicarBarraDeTitulo(this);
+
+            // Los días que ya han pasado no salen en los calendarios.
+            FechaLlegadaDatePicker.DisplayDateStart = DateTime.Today;
+            FechaSalidaDatePicker.DisplayDateStart = DateTime.Today;
         }
 
         private void Ventana_Cargada(object sender, RoutedEventArgs e)
