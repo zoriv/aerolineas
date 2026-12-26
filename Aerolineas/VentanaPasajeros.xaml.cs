@@ -300,6 +300,7 @@ namespace Aerolineas
             }
 
             vista.RowFilter = expresionFiltro;
+            ContadorTextBlock.Text = $"Mostrando {vista.Count} de {tabla.Rows.Count} pasajeros";
         }
 
         /// <summary>

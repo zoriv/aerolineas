@@ -47,6 +47,8 @@
 
             <Button Grid.Row="4" Grid.Column="1" Content="Quitar filtros" Style="{StaticResource BotonSecundario}" Height="28" VerticalAlignment="Bottom" Click="QuitarFiltros_Click"/>
 
+            <TextBlock Grid.Row="0" Grid.Column="2" x:Name="ContadorTextBlock" Style="{StaticResource Etiqueta}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
             <StackPanel Grid.Column="2" Grid.RowSpan="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button Content="Eliminar pasajero" Style="{StaticResource BotonPeligro}" Width="170" Height="38" Margin="0,0,12,0" Click="EliminarPasajero_Click"/>
                 <Button Content="Actualizar tabla" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>
