@@ -2,7 +2,6 @@ using Microsoft.Office.Interop.Excel;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
@@ -156,9 +155,9 @@ namespace Aerolineas
                 return false;
             }
 
-            if (!EsTelefonoValido(TelefonoContactoTextBox.Text))
+            if (!Validaciones.EsTelefonoValido(TelefonoContactoTextBox.Text))
             {
-                MostrarErrorValidacion("El teléfono solo puede contener números.");
+                MostrarErrorValidacion("Introduce un teléfono válido, por ejemplo 612 345 678 o +34 612 345 678.");
                 return false;
             }
 
@@ -209,11 +208,6 @@ namespace Aerolineas
             return posicionPunto > posicionArroba;
         }
 
-        private static bool EsTelefonoValido(string telefono)
-        {
-            return !string.IsNullOrEmpty(telefono) && telefono.All(char.IsDigit);
-        }
-
         /// <summary>
         /// Junta la fecha del calendario con la hora escrita (HH:mm). Devuelve null si alguna no vale.
         /// </summary>
@@ -256,7 +250,7 @@ namespace Aerolineas
             BaseDeDatosExcel.EscribirFecha(hoja.Cells[fila, 6] as Range, fechaHoraSalida);
             hoja.Cells[fila, 7].Value = NombreTextBox.Text;
             hoja.Cells[fila, 8].Value = EmailContactoTextBox.Text;
-            BaseDeDatosExcel.EscribirTexto(hoja.Cells[fila, 9] as Range, TelefonoContactoTextBox.Text);
+            BaseDeDatosExcel.EscribirTexto(hoja.Cells[fila, 9] as Range, TelefonoContactoTextBox.Text.Trim());
             hoja.Cells[fila, 10].Value = ClaseBusinessCheckBox.IsChecked == true;
 
             IdTextBox.Text = nuevoId.ToString();
