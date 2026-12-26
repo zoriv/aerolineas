@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
+using LibroExcel = Microsoft.Office.Interop.Excel.Workbook;
 using Range = Microsoft.Office.Interop.Excel.Range;
 
 namespace Aerolineas
@@ -31,8 +32,12 @@ namespace Aerolineas
         {
             try
             {
-                VariablesGlobales.DatosCompanias = CargarListaDesdeExcel(HojaCompanias);
-                VariablesGlobales.DatosPaises = CargarListaDesdeExcel(HojaPaises);
+                // Las dos listas se leen de una vez, para no abrir y cerrar Excel dos veces.
+                BaseDeDatosExcel.Usar(libro =>
+                {
+                    VariablesGlobales.DatosCompanias = LeerLista(libro, HojaCompanias);
+                    VariablesGlobales.DatosPaises = LeerLista(libro, HojaPaises);
+                }, guardar: false);
             }
             catch (Exception ex)
             {
@@ -57,33 +62,30 @@ namespace Aerolineas
         /// <summary>
         /// Lee una hoja con dos columnas (Id, Descripción) y la devuelve como lista.
         /// </summary>
-        private static List<KeyValuePair<int, string>> CargarListaDesdeExcel(int numeroHoja)
+        private static List<KeyValuePair<int, string>> LeerLista(LibroExcel libro, int numeroHoja)
         {
-            return BaseDeDatosExcel.Usar(libro =>
+            HojaExcel hoja = libro.Sheets[numeroHoja];
+            Range rango = hoja.UsedRange;
+
+            List<KeyValuePair<int, string>> lista = new List<KeyValuePair<int, string>>();
+
+            for (int fila = 2; fila <= rango.Rows.Count; fila++)
             {
-                HojaExcel hoja = libro.Sheets[numeroHoja];
-                Range rango = hoja.UsedRange;
+                Range celdaId = rango.Cells[fila, 1] as Range;
+                Range celdaNombre = rango.Cells[fila, 2] as Range;
 
-                List<KeyValuePair<int, string>> lista = new List<KeyValuePair<int, string>>();
-
-                for (int fila = 2; fila <= rango.Rows.Count; fila++)
+                if (celdaId != null && celdaNombre != null)
                 {
-                    Range celdaId = rango.Cells[fila, 1] as Range;
-                    Range celdaNombre = rango.Cells[fila, 2] as Range;
-
-                    if (celdaId != null && celdaNombre != null)
+                    int id = Convert.ToInt32(celdaId.Value2);
+                    string nombre = celdaNombre.Value2?.ToString();
+                    if (!string.IsNullOrEmpty(nombre))
                     {
-                        int id = Convert.ToInt32(celdaId.Value2);
-                        string nombre = celdaNombre.Value2?.ToString();
-                        if (!string.IsNullOrEmpty(nombre))
-                        {
-                            lista.Add(new KeyValuePair<int, string>(id, nombre));
-                        }
+                        lista.Add(new KeyValuePair<int, string>(id, nombre));
                     }
                 }
+            }
 
-                return lista;
-            }, guardar: false);
+            return lista;
         }
 
         private void Guardar_Click(object sender, RoutedEventArgs e)
