@@ -116,6 +116,7 @@ namespace Aerolineas
             }
 
             LimpiarFormulario();
+            ventanaPasajeros?.RecargarSiNoHayCambios();
             MessageBox.Show("Datos guardados correctamente.", "Guardar", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 

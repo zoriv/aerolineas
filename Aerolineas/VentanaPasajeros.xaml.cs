@@ -60,6 +60,18 @@ namespace Aerolineas
             return true;
         }
 
+        /// <summary>
+        /// La llama la ventana principal al dar de alta a alguien. Si hay cambios a medias
+        /// no recarga, para no perderlos.
+        /// </summary>
+        public void RecargarSiNoHayCambios()
+        {
+            if (PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true) && tabla.GetChanges() == null)
+            {
+                CargarTabla();
+            }
+        }
+
         private static Type TipoDeColumna(string nombreColumna)
         {
             switch (nombreColumna)
