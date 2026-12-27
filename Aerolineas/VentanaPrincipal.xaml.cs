@@ -140,69 +140,85 @@ namespace Aerolineas
 
         private bool ValidarCampos()
         {
-            if (CompaniaComboBox.SelectedItem == null || string.IsNullOrWhiteSpace(NombreTextBox.Text))
+            if (CompaniaComboBox.SelectedItem == null)
             {
-                MostrarErrorValidacion("La compañía aérea y el nombre no pueden estar vacíos.");
+                MostrarErrorValidacion("Selecciona una compañía aérea.", CompaniaComboBox);
                 return false;
             }
 
-            if (PaisOrigenComboBox.SelectedItem == null || PaisDestinoComboBox.SelectedItem == null)
+            if (PaisOrigenComboBox.SelectedItem == null)
             {
-                MostrarErrorValidacion("Selecciona un país de origen y un país de destino válidos.");
+                MostrarErrorValidacion("Selecciona un país de origen.", PaisOrigenComboBox);
+                return false;
+            }
+
+            if (PaisDestinoComboBox.SelectedItem == null)
+            {
+                MostrarErrorValidacion("Selecciona un país de destino.", PaisDestinoComboBox);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(NombreTextBox.Text))
+            {
+                MostrarErrorValidacion("El nombre no puede estar vacío.", NombreTextBox);
                 return false;
             }
 
             if ((int)PaisOrigenComboBox.SelectedValue == (int)PaisDestinoComboBox.SelectedValue)
             {
-                MostrarErrorValidacion("El país de origen y el de destino no pueden ser el mismo.");
+                MostrarErrorValidacion("El país de origen y el de destino no pueden ser el mismo.", PaisDestinoComboBox);
                 return false;
             }
 
             if (!Validaciones.EsEmailValido(EmailContactoTextBox.Text))
             {
-                MostrarErrorValidacion("Introduce un email válido.");
+                MostrarErrorValidacion("Introduce un email válido.", EmailContactoTextBox);
                 return false;
             }
 
             if (!Validaciones.EsTelefonoValido(TelefonoContactoTextBox.Text))
             {
-                MostrarErrorValidacion("Introduce un teléfono válido, por ejemplo 612 345 678 o +34 612 345 678.");
+                MostrarErrorValidacion("Introduce un teléfono válido, por ejemplo 612 345 678 o +34 612 345 678.", TelefonoContactoTextBox);
                 return false;
             }
 
             DateTime? llegada = LeerFechaHora(FechaLlegadaDatePicker, HoraLlegadaTextBox);
             if (llegada == null)
             {
-                MostrarErrorValidacion("Introduce una fecha y hora de llegada válidas (hora como 18:30).");
+                MostrarErrorValidacion("Introduce una fecha y hora de llegada válidas (hora como 18:30).", FechaLlegadaDatePicker);
                 return false;
             }
 
             DateTime? salida = LeerFechaHora(FechaSalidaDatePicker, HoraSalidaTextBox);
             if (salida == null)
             {
-                MostrarErrorValidacion("Introduce una fecha y hora de salida válidas (hora como 18:30).");
+                MostrarErrorValidacion("Introduce una fecha y hora de salida válidas (hora como 18:30).", FechaSalidaDatePicker);
                 return false;
             }
 
             if (llegada < DateTime.Now)
             {
-                MostrarErrorValidacion("La fecha de llegada está en el pasado.");
+                MostrarErrorValidacion("La fecha de llegada está en el pasado.", FechaLlegadaDatePicker);
                 return false;
             }
 
             // El pasajero primero llega al destino y luego sale de él.
             if (salida <= llegada)
             {
-                MostrarErrorValidacion("La salida tiene que ser después de la llegada.");
+                MostrarErrorValidacion("La salida tiene que ser después de la llegada.", FechaSalidaDatePicker);
                 return false;
             }
 
             return true;
         }
 
-        private static void MostrarErrorValidacion(string mensaje)
+        /// <summary>
+        /// Enseña el error y deja el cursor en el campo que hay que corregir.
+        /// </summary>
+        private static void MostrarErrorValidacion(string mensaje, UIElement campo)
         {
             MessageBox.Show(mensaje, "Error de validación", MessageBoxButton.OK, MessageBoxImage.Error);
+            campo.Focus();
         }
 
         /// <summary>
