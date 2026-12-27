@@ -18,6 +18,9 @@ namespace Aerolineas
         /// </summary>
         public static readonly string RutaArchivo = BuscarBaseDeDatos();
 
+        /// <summary>Copia de seguridad que se hace antes de cada cambio, en la misma carpeta.</summary>
+        public static readonly string RutaCopia = Path.ChangeExtension(RutaArchivo, ".copia.xlsx");
+
         /// <summary>Compañías aéreas (Id, Nombre).</summary>
         public static List<KeyValuePair<int, string>> DatosCompanias;
 

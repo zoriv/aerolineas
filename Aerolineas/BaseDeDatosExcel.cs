@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using AplicacionExcel = Microsoft.Office.Interop.Excel.Application;
@@ -72,6 +73,12 @@ namespace Aerolineas
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static T UsarInterno<T>(Func<LibroExcel, T> operacion, bool guardar)
         {
+            if (guardar)
+            {
+                // Copia de cómo estaba todo justo antes de este cambio, por si hay que volver atrás.
+                File.Copy(VariablesGlobales.RutaArchivo, VariablesGlobales.RutaCopia, overwrite: true);
+            }
+
             AplicacionExcel excel = new AplicacionExcel { DisplayAlerts = false };
             LibroExcel libro = null;
 

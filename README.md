@@ -36,4 +36,6 @@ Los datos se guardan en un Excel (`basededatos.xlsx`) que hace de base de datos.
 
 La aplicación busca `basededatos.xlsx` automáticamente subiendo carpetas desde el ejecutable, así que no hace falta cambiar ninguna ruta.
 
+Antes de cada cambio se guarda una copia en `basededatos.copia.xlsx`. Para deshacer el último cambio, cierra la aplicación y pon esa copia en lugar de `basededatos.xlsx`.
+
 > **Ojo:** cierra `basededatos.xlsx` en Excel antes de guardar o eliminar pasajeros; si está abierto, la aplicación te avisará y no guardará nada.

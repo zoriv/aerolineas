@@ -7,3 +7,6 @@ packages/
 
 # Archivos temporales de Excel
 ~$*.xlsx
+
+# Copia de seguridad que hace la aplicación
+*.copia.xlsx
