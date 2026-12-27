@@ -35,7 +35,7 @@
 
             <TextBlock Text="Fecha y hora de llegada:" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,140,0,0" Style="{StaticResource Etiqueta}"/>
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,140,0,0" Orientation="Horizontal">
-                <DatePicker Name="FechaLlegadaDatePicker" Width="150" Height="25" />
+                <DatePicker Name="FechaLlegadaDatePicker" Width="150" Height="25" SelectedDateChanged="FechaLlegada_Cambiada" />
                 <TextBox Name="HoraLlegadaTextBox" Width="50" Height="25" Margin="5,0,0,0" MaxLength="5" Text="00:00" />
             </StackPanel>
 

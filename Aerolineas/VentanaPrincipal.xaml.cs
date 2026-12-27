@@ -275,6 +275,13 @@ namespace Aerolineas
             return ultimoId + 1;
         }
 
+        private void FechaLlegada_Cambiada(object sender, SelectionChangedEventArgs e)
+        {
+            // La salida va después de la llegada, así que su calendario empieza ese mismo día.
+            DateTime? llegada = FechaLlegadaDatePicker.SelectedDate;
+            FechaSalidaDatePicker.DisplayDateStart = llegada > DateTime.Today ? llegada : DateTime.Today;
+        }
+
         private void AbrirVentana_Click(object sender, RoutedEventArgs e)
         {
             // Si ya está abierta, se trae al frente en vez de abrir otra.
