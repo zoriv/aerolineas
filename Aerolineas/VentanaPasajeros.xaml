@@ -42,8 +42,8 @@
             <TextBlock Grid.Row="2" Text="País de destino:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
             <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FiltroPaisDestinoComboBox" Height="24" SelectionChanged="Filtro_SeleccionCambiada" DisplayMemberPath="Value" SelectedValuePath="Key"/>
 
-            <TextBlock Grid.Row="3" Text="Nombre:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-            <TextBox Grid.Row="3" Grid.Column="1" x:Name="FiltroNombreTextBox" Height="24" TextChanged="FiltroNombre_TextoCambiado"/>
+            <TextBlock Grid.Row="3" Text="Nombre o email:" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <TextBox Grid.Row="3" Grid.Column="1" x:Name="FiltroTextoTextBox" Height="24" TextChanged="FiltroTexto_TextoCambiado"/>
 
             <Button Grid.Row="4" Grid.Column="1" Content="Quitar filtros" Style="{StaticResource BotonSecundario}" Height="28" VerticalAlignment="Bottom" Click="QuitarFiltros_Click"/>
 

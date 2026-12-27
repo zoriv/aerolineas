@@ -356,10 +356,11 @@ namespace Aerolineas
                 expresionFiltro += $" AND {ColPaisDestino} = {paisDestino}";
             }
 
-            string nombre = FiltroNombreTextBox.Text.Trim();
-            if (nombre != "")
+            string texto = FiltroTextoTextBox.Text.Trim();
+            if (texto != "")
             {
-                expresionFiltro += $" AND {ColNombre} LIKE '%{EscaparParaLike(nombre)}%'";
+                string patron = $"'%{EscaparParaLike(texto)}%'";
+                expresionFiltro += $" AND ({ColNombre} LIKE {patron} OR {ColEmail} LIKE {patron})";
             }
 
             vista.RowFilter = expresionFiltro;
@@ -402,10 +403,10 @@ namespace Aerolineas
             FiltroCompaniaComboBox.SelectedIndex = 0;
             FiltroPaisOrigenComboBox.SelectedIndex = 0;
             FiltroPaisDestinoComboBox.SelectedIndex = 0;
-            FiltroNombreTextBox.Clear();
+            FiltroTextoTextBox.Clear();
         }
 
-        private void FiltroNombre_TextoCambiado(object sender, TextChangedEventArgs e)
+        private void FiltroTexto_TextoCambiado(object sender, TextChangedEventArgs e)
         {
             FiltrarDatos();
         }
