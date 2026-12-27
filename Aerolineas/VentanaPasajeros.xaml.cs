@@ -6,6 +6,7 @@ using System.Data;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using HojaExcel = Microsoft.Office.Interop.Excel.Worksheet;
 using Range = Microsoft.Office.Interop.Excel.Range;
 using TablaDatos = System.Data.DataTable;
@@ -458,6 +459,20 @@ namespace Aerolineas
             if (ConfirmarPerderCambios() && CargarTabla())
             {
                 MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
+            }
+        }
+
+        private void Ventana_TeclaPulsada(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.F5)
+            {
+                e.Handled = true;
+                ActualizarTabla_Click(sender, e);
+            }
+            else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                GuardarCambios_Click(sender, e);
             }
         }
 

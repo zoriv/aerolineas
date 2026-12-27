@@ -10,6 +10,7 @@ Los datos se guardan en un Excel (`basededatos.xlsx`) que hace de base de datos.
 - Listado de pasajeros con filtros por compañía, país de origen y país de destino, y buscador por nombre o email. Se quitan todos a la vez con **Quitar filtros**.
 - Edición de los pasajeros en la propia tabla, con el botón **Guardar cambios** (se validan igual que en el formulario).
 - Eliminación de pasajeros con confirmación (los Id se renumeran automáticamente).
+- Atajos en la ventana de pasajeros: **F5** actualiza la tabla y **Ctrl + S** guarda los cambios.
 
 ## Tecnologías
 

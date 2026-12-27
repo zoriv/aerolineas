@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Pasajeros" Height="560" Width="1180" MinHeight="450" MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Fondo}" Loaded="Ventana_Cargada" Closing="Ventana_Cerrando">
+        Background="{StaticResource Fondo}" Loaded="Ventana_Cargada" Closing="Ventana_Cerrando" PreviewKeyDown="Ventana_TeclaPulsada">
 
     <DockPanel>
         <!-- Cabecera corporativa -->
@@ -51,8 +51,8 @@
 
             <StackPanel Grid.Column="2" Grid.RowSpan="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button Content="Eliminar pasajero" Style="{StaticResource BotonPeligro}" Width="170" Height="38" Margin="0,0,12,0" Click="EliminarPasajero_Click"/>
-                <Button Content="Actualizar tabla" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>
-                <Button Content="Guardar cambios" Style="{StaticResource BotonPrincipal}" Width="170" Height="38" Click="GuardarCambios_Click"/>
+                <Button Content="Actualizar tabla" ToolTip="F5" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>
+                <Button Content="Guardar cambios" ToolTip="Ctrl + S" Style="{StaticResource BotonPrincipal}" Width="170" Height="38" Click="GuardarCambios_Click"/>
             </StackPanel>
         </Grid>
 
