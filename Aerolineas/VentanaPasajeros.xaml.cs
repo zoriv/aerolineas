@@ -97,14 +97,17 @@ namespace Aerolineas
             return BaseDeDatosExcel.Usar(libro =>
             {
                 HojaExcel hoja = libro.Sheets[HojaClientes];
-                Range rango = hoja.UsedRange;
+
+                // Pedir todas las celdas de golpe es mucho más rápido que ir una a una.
+                // Ojo: en esta matriz las filas y columnas empiezan en 1, no en 0.
+                object[,] celdas = (object[,])hoja.UsedRange.Value2;
 
                 TablaDatos tablaDatos = new TablaDatos();
 
                 // Cabeceras
-                for (int col = 1; col <= rango.Columns.Count; col++)
+                for (int col = 1; col <= celdas.GetLength(1); col++)
                 {
-                    string nombreColumna = (rango.Cells[1, col] as Range).Value2?.ToString();
+                    string nombreColumna = celdas[1, col]?.ToString();
                     if (string.IsNullOrEmpty(nombreColumna))
                     {
                         nombreColumna = $"Columna{col}";
@@ -115,15 +118,13 @@ namespace Aerolineas
 
                 // Filas
                 int fila = 2;
-                while ((rango.Cells[fila, 1] as Range).Value2 != null)
+                while (fila <= celdas.GetLength(0) && celdas[fila, 1] != null)
                 {
                     DataRow filaDatos = tablaDatos.NewRow();
 
                     for (int col = 1; col <= tablaDatos.Columns.Count; col++)
                     {
-                        object valorCelda = (rango.Cells[fila, col] as Range).Value2;
-                        DataColumn columna = tablaDatos.Columns[col - 1];
-                        filaDatos[col - 1] = ConvertirValor(valorCelda, columna);
+                        filaDatos[col - 1] = ConvertirValor(celdas[fila, col], tablaDatos.Columns[col - 1]);
                     }
 
                     tablaDatos.Rows.Add(filaDatos);
