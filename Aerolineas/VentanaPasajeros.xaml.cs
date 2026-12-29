@@ -183,6 +183,13 @@ namespace Aerolineas
                 for (int fila = 2; fila <= tabla.Rows.Count + 1; fila++)
                 {
                     DataRow filaDatos = tabla.Rows[fila - 2];
+
+                    // Las filas que no se han tocado se dejan como están en el Excel.
+                    if (filaDatos.RowState != DataRowState.Modified)
+                    {
+                        continue;
+                    }
+
                     for (int col = 1; col <= tabla.Columns.Count; col++)
                     {
                         object valor = filaDatos[col - 1];
@@ -217,6 +224,12 @@ namespace Aerolineas
                 return;
             }
 
+            if (tabla.GetChanges() == null)
+            {
+                MessageBox.Show("No hay ningún cambio que guardar.", "Guardar cambios", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
             if (!ValidarFechasDeLaTabla() || !ValidarFilasCambiadas())
             {
                 return;
@@ -246,7 +259,7 @@ namespace Aerolineas
             {
                 foreach (DataColumn columna in tabla.Columns)
                 {
-                    if (EsColumnaDeFecha(columna) && fila[columna] == DBNull.Value)
+                    if (fila.RowState == DataRowState.Modified && EsColumnaDeFecha(columna) && fila[columna] == DBNull.Value)
                     {
                         MessageBox.Show(
                             $"El pasajero con Id {fila[ColId]} tiene una fecha vacía o mal escrita.\nTiene que ser así: 31/12/2026 18:30",
