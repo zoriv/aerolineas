@@ -191,6 +191,8 @@ namespace Aerolineas
                         continue;
                     }
 
+                    ComprobarQueEsElMismo(rango, fila, filaDatos);
+
                     for (int col = 1; col <= tabla.Columns.Count; col++)
                     {
                         object valor = filaDatos[col - 1];
@@ -212,6 +214,25 @@ namespace Aerolineas
             }, guardar: true);
 
             tabla.AcceptChanges();
+        }
+
+        /// <summary>
+        /// Comprueba que en esa fila del Excel sigue estando el mismo pasajero que cuando se cargó la tabla.
+        /// Si no, da error antes de guardar nada.
+        /// </summary>
+        private static void ComprobarQueEsElMismo(Range rango, int fila, DataRow filaDatos)
+        {
+            foreach (string nombreColumna in new[] { ColId, ColNombre })
+            {
+                int col = filaDatos.Table.Columns.IndexOf(nombreColumna) + 1;
+                object enExcel = (rango.Cells[fila, col] as Range).Value2;
+                object alCargar = filaDatos[nombreColumna, DataRowVersion.Original];
+
+                if ((enExcel?.ToString() ?? "") != alCargar.ToString())
+                {
+                    throw new InvalidOperationException("El Excel ha cambiado desde que se cargó la tabla. Pulsa \"Actualizar tabla\" y vuelve a intentarlo.");
+                }
+            }
         }
 
         private void GuardarCambios_Click(object sender, RoutedEventArgs e)
@@ -452,7 +473,7 @@ namespace Aerolineas
 
                 try
                 {
-                    EliminarPasajero(idAEliminar);
+                    EliminarPasajero(idAEliminar, elementoSeleccionado.Row);
                 }
                 catch (Exception ex)
                 {
@@ -490,7 +511,7 @@ namespace Aerolineas
             }
         }
 
-        private static void EliminarPasajero(int idPasajero)
+        private static void EliminarPasajero(int idPasajero, DataRow filaDatos)
         {
             bool pasajeroEncontrado = BaseDeDatosExcel.Usar(libro =>
             {
@@ -503,6 +524,7 @@ namespace Aerolineas
                     string valorCelda = Convert.ToString((rango.Cells[fila, 1] as Range).Value2);
                     if (int.TryParse(valorCelda, out int idActual) && idActual == idPasajero)
                     {
+                        ComprobarQueEsElMismo(rango, fila, filaDatos);
                         hoja.Rows[fila].Delete();
 
                         // Renumerar los Id para que queden consecutivos
