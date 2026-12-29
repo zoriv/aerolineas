@@ -49,6 +49,8 @@
 
             <TextBlock Grid.Row="0" Grid.Column="2" x:Name="ContadorTextBlock" Style="{StaticResource Etiqueta}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
 
+            <Button Grid.Row="1" Grid.Column="2" Content="Exportar a CSV" Style="{StaticResource BotonSecundario}" Width="170" Height="28" HorizontalAlignment="Right" Click="ExportarCsv_Click"/>
+
             <StackPanel Grid.Column="2" Grid.RowSpan="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button Content="Eliminar pasajero" Style="{StaticResource BotonPeligro}" Width="170" Height="38" Margin="0,0,12,0" Click="EliminarPasajero_Click"/>
                 <Button Content="Actualizar tabla" ToolTip="F5" Style="{StaticResource BotonSecundario}" Width="170" Height="38" Margin="0,0,12,0" Click="ActualizarTabla_Click"/>

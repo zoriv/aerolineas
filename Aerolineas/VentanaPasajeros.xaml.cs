@@ -1,8 +1,10 @@
 using Microsoft.Office.Interop.Excel;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -495,6 +497,36 @@ namespace Aerolineas
             {
                 MessageBox.Show("Tabla actualizada correctamente.", "Correcto", MessageBoxButton.OK);
             }
+        }
+
+        private void ExportarCsv_Click(object sender, RoutedEventArgs e)
+        {
+            PasajerosDataGrid.CommitEdit(DataGridEditingUnit.Row, true);
+
+            if (PasajerosDataGrid.ItemsSource is not DataView vista || vista.Count == 0)
+            {
+                MessageBox.Show("No hay ningún pasajero que exportar.", "Exportar", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            SaveFileDialog dialogo = new SaveFileDialog { FileName = "pasajeros.csv", Filter = "Archivo CSV|*.csv" };
+            if (dialogo.ShowDialog() != true)
+            {
+                return;
+            }
+
+            try
+            {
+                // UTF-8 con BOM: sin él, Excel enseña mal las tildes y las eñes.
+                File.WriteAllText(dialogo.FileName, ExportadorCsv.Crear(vista), new UTF8Encoding(true));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo exportar:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            MessageBox.Show($"Pasajeros exportados: {vista.Count}.", "Exportar", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void Ventana_TeclaPulsada(object sender, KeyEventArgs e)
